@@ -1,0 +1,268 @@
+:root {
+    --primary-color: #000;
+    --border-color: #000;
+}
+
+body {
+    background-color: #eee;
+    font-family: 'Roboto', sans-serif;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.a4-page {
+    background: white;
+    width: 210mm;
+    min-height: 297mm;
+    padding: 15mm;
+    margin-bottom: 20px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    box-sizing: border-box;
+    position: relative;
+    page-break-after: always;
+    /* Ensure proper print paging */
+}
+
+/* Control Panel */
+.control-panel {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 1000;
+}
+
+.control-panel button {
+    padding: 10px 20px;
+    background: #0ea5e9;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.control-panel button:hover {
+    background: #0284c7;
+}
+
+/* Header Styling */
+.report-header {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.logo {
+    width: 80px;
+    height: auto;
+}
+
+.school-details h3 {
+    margin: 0;
+    font-size: 14pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: #4b0082;
+    /* Adjusted to match typical TS25 purple/blue or kept black */
+}
+
+.school-details p {
+    margin: 2px 0;
+    font-size: 10pt;
+    color: #0000ff;
+    /* Blue text for address/email as per sample image style, or close to it */
+}
+
+.program-title h2 {
+    margin: 5px 0;
+    font-size: 12pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-align: center;
+}
+
+.report-divider {
+    border-bottom: 2px solid black;
+    margin-top: 5px;
+    margin-bottom: 15px;
+}
+
+/* Table Styling */
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11pt;
+}
+
+.report-table th,
+.report-table td {
+    border: 1px solid black;
+    padding: 5px 8px;
+    vertical-align: middle;
+}
+
+.report-table th {
+    background-color: #f0f0f0;
+    /* Light gray for header, or white if preferred */
+    font-weight: bold;
+    text-align: center;
+}
+
+/* Form Inputs */
+textarea.auto-resize {
+    width: 100%;
+    border: none;
+    resize: none;
+    font-family: inherit;
+    font-size: inherit;
+    overflow: hidden;
+    min-height: 24px;
+    background: transparent;
+}
+
+textarea.auto-resize.full-height {
+    height: 100%;
+    min-height: 100px;
+}
+
+input[type="text"] {
+    width: 100%;
+    border: none;
+    font-family: inherit;
+    font-size: inherit;
+    background: transparent;
+}
+
+input:focus,
+textarea:focus {
+    outline: none;
+    background-color: #f9f9f9;
+}
+
+/* Signatures */
+.signatures {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 40px;
+    page-break-inside: avoid;
+}
+
+.sig-block {
+    text-align: left;
+    width: 30%;
+}
+
+.sig-block p {
+    margin: 0 0 50px 0;
+    /* Space for signature */
+    font-size: 11pt;
+}
+
+.sig-space {
+    height: 40px;
+}
+
+.sig-input {
+    border-bottom: 1px dotted black !important;
+    margin-top: 5px;
+}
+
+/* Photo Gallery */
+.photo-gallery h3 {
+    text-align: center;
+    border: 1px solid black;
+    padding: 5px;
+    margin-bottom: 20px;
+    width: fit-content;
+    margin: 0 auto 20px auto;
+}
+
+.photo-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.photo-slot {
+    width: 80%;
+    height: 250px;
+    border: 2px dashed #ccc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+    background-color: #f8f8f8;
+}
+
+.photo-slot:hover {
+    border-color: #999;
+}
+
+.photo-slot input[type="file"] {
+    display: none;
+}
+
+.photo-slot img {
+    max-width: 100%;
+    max-height: 100%;
+    display: none;
+    /* Hidden until loaded */
+    object-fit: contain;
+}
+
+.placeholder-text {
+    color: #888;
+    pointer-events: none;
+}
+
+/* Print Styles */
+@media print {
+    body {
+        padding: 0;
+        background: white;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .a4-page {
+        box-shadow: none;
+        margin: 0;
+        width: 100%;
+        height: auto;
+        page-break-after: always;
+    }
+
+    .photo-slot {
+        border-style: solid;
+        /* Solid border for print */
+        border-color: black;
+        border-width: 2px;
+    }
+
+    .placeholder-text {
+        display: none;
+    }
+
+    /* Ensure textareas print their content */
+    textarea {
+        white-space: pre-wrap;
+    }
+}

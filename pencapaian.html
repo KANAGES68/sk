@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ms">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pencapaian Murid | E-KOKO</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css">
+
+    <!-- PDF Generation Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        /* Specific styles for Pencapaian Table */
+        .pencapaian-table tr {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .pencapaian-table td {
+            padding: 12px;
+            font-size: 0.9rem;
+        }
+
+        .student-list-item {
+            display: flex;
+            justify-content: space-between;
+            background: #f8fafc;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            align-items: center;
+        }
+
+        .remove-student {
+            color: #ef4444;
+            cursor: pointer;
+            font-weight: 800;
+        }
+
+        /* override some style.css for specific needs if necessary */
+        .preview-container {
+            background: white;
+            padding: 20mm;
+            border-radius: 8px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .action-btn {
+            padding: 4px 8px;
+            margin: 2px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .edit-btn {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+        }
+
+        @media print {
+
+            .no-print,
+            .action-col,
+            .action-cell {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar no-print">
+            <div style="text-align: center; margin-bottom: 40px;">
+                <img src="school_logo.jpg" alt="School Logo" style="width: 80px; margin-bottom: 10px;">
+                <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--primary);">E-KOKO</h2>
+                <p
+                    style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em;">
+                    SJKT Sungai Tok Pawang</p>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item">
+                    <span>🏠</span> Dashboard
+                </a>
+                <a href="kehadiran.html" class="nav-item">
+                    <span>📅</span> Kehadiran
+                </a>
+                <a href="pencapaian.html" class="nav-item active">
+                    <span>🏆</span> Pencapaian Murid
+                </a>
+                <a href="pencapaian_guru.html" class="nav-item">
+                    <span>👨‍🏫</span> Pencapaian Guru
+                </a>
+                <a href="laporan.html" class="nav-item">
+                    <span>📸</span> Laporan Aktiviti
+                </a>
+                <a href="dashboard.html" class="nav-item">
+                    <span>📊</span> Statistik & Data
+                </a>
+            </nav>
+
+            <div style="margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border);">
+                <p style="font-size: 0.75rem; color: var(--text-muted);">Sistem Pengurusan Kokurikulum &copy; 2026</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="dashboard-header no-print">
+                <div>
+                    <h1>Pencapaian Murid</h1>
+                    <p>Rekod pencapaian murid dalam aktiviti kokurikulum.</p>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 10px;">
+                    <a href="index.html" class="btn btn-primary" style="text-decoration: none;">← Kembali</a>
+
+                </div>
+            </header>
+
+            <div class="main-layout no-print">
+                <!-- Input Section -->
+                <section class="form-section">
+                    <h2 style="margin-bottom: 20px; font-size: 1.25rem;">Input Data Pencapaian</h2>
+                    <form id="pencapaianForm">
+                        <div class="form-group">
+                            <label>Kategori Aktiviti</label>
+                            <select id="input_kategori">
+                                <option value="UNIFORM">UNIT UNIFORM</option>
+                                <option value="KELAB">KELAB & PERSATUAN</option>
+                                <option value="SUKAN">SUKAN & PERMAINAN</option>
+                                <option value="RUMAH">RUMAH SUKAN</option>
+                            </select>
+                        </div>
+
+                        <!-- Event Details -->
+                        <div class="form-group">
+                            <label>Tarikh Program</label>
+                            <input type="text" id="input_tarikh" placeholder="Contoh: 20-21/1/2024">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Nama Acara / Program</label>
+                            <textarea id="input_acara" rows="3"
+                                placeholder="Contoh: 18TH SPU INTERNATIONAL TAEKWONDO CARNIVAL CHAMPIONSHIP"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Nama Guru Pengiring</label>
+                            <textarea id="input_guru_pengiring"
+                                placeholder="Pilih guru dari senarai di bawah atau taip nama..." rows="2"></textarea>
+                            <div id="guru_checkboxes" class="checkbox-container"
+                                style="max-height: 150px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; margin-top: 5px; border-radius: 4px; background: #f9f9f9;">
+                                <label style="display:block; margin-bottom:5px;"><input type="checkbox"
+                                        value="TAMILARASI A/P KANDASAMY"> TAMILARASI A/P KANDASAMY</label>
+                                <label style="display:block; margin-bottom:5px;"><input type="checkbox"
+                                        value="DHARMAMBAL A/P MANIUM"> DHARMAMBAL A/P MANIUM</label>
+                                <label style="display:block; margin-bottom:5px;"><input type="checkbox"
+                                        value="GEETHAPRIYA A/P AMMIKAPATHI"> GEETHAPRIYA A/P AMMIKAPATHI</label>
+                                <label style="display:block; margin-bottom:5px;"><input type="checkbox"
+                                        value="GOBINATH A/L SUBRAMANIAM"> GOBINATH A/L SUBRAMANIAM</label>
+                                <label style="display:block; margin-bottom:5px;"><input type="checkbox"
+                                        value="KANAGES A/L MUTHIAH"> KANAGES A/L MUTHIAH</label>
+                                <label style="display:block; margin-bottom:5px;"><input type="checkbox"
+                                        value="KANTHAMMAH A/P NADARAJAN"> KANTHAMMAH A/P NADARAJAN</label>
+                                <label style="display:block; margin-bottom:5px;"><input type="checkbox"
+                                        value="G.A. KOMALAH DEVI A/P K. GOBI"> G.A. KOMALAH DEVI A/P K. GOBI</label>
+                                <label style="display:block; margin-bottom:5px;"><input type="checkbox"
+                                        value="KOTHAI A/P MUNIANDY"> KOTHAI A/P MUNIANDY</label>
+                                <label style="display:block; margin-bottom:5px;"><input type="checkbox"
+                                        value="MALATHY A/P GNAUSELAM"> MALATHY A/P GNAUSELAM</label>
+                                <label style="display:block; margin-bottom:5px;"><input type="checkbox"
+                                        value="MARIAMAL A/P GENESAN"> MARIAMAL A/P GENESAN</label>
+                                <label style="display:block; margin-bottom:5px;"><input type="checkbox"
+                                        value="MOGANAMBAL A/P BALKRISHNAN"> MOGANAMBAL A/P BALKRISHNAN</label>
+                                <label style="display:block; margin-bottom:5px;"><input type="checkbox"
+                                        value="NITHIA SANTHINI A/P KALIAPPAN"> NITHIA SANTHINI A/P KALIAPPAN</label>
+                                <label style="display:block; margin-bottom:5px;"><input type="checkbox"
+                                        value="SINGITA A/P ARUMUGAM"> SINGITA A/P ARUMUGAM</label>
+                                <label style="display:block; margin-bottom:5px;"><input type="checkbox"
+                                        value="PIRAMILA A/P GOPAL"> PIRAMILA A/P GOPAL</label>
+                                <label style="display:block; margin-bottom:5px;"><input type="checkbox"
+                                        value="VANITHAMALAR A/P MUNIANDY"> VANITHAMALAR A/P MUNIANDY</label>
+                                <label style="display:block; margin-bottom:5px;"><input type="checkbox"
+                                        value="CAUCILIA A/P NANDAKUMAR"> CAUCILIA A/P NANDAKUMAR</label>
+                                <label style="display:block; margin-bottom:5px;"><input type="checkbox"
+                                        value="SHOBA A/P A.RAJENTHIRAN"> SHOBA A/P A.RAJENTHIRAN</label>
+                                <label style="display:block; margin-bottom:5px;"><input type="checkbox"
+                                        value="KOSHELLA DEVI A/P RAMAN"> KOSHELLA DEVI A/P RAMAN</label>
+                                <label style="display:block; margin-bottom:5px;"><input type="checkbox"
+                                        value="THANGAMANI A/P NADARAJAN"> THANGAMANI A/P NADARAJAN</label>
+                                <label style="display:block; margin-bottom:5px;"><input type="checkbox"
+                                        value="SARVES A/P ELANGOVAN"> SARVES A/P ELANGOVAN</label>
+                            </div>
+                        </div>
+
+                        <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div class="form-group">
+                                <label>Peringkat</label>
+                                <select id="input_peringkat">
+                                    <option value="SEKOLAH">SEKOLAH</option>
+                                    <option value="DAERAH">DAERAH</option>
+                                    <option value="NEGERI">NEGERI</option>
+                                    <option value="KEBANGSAAN">KEBANGSAAN</option>
+                                    <option value="ANTARABANGSA">ANTARABANGSA</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Pencapaian (Umum)</label>
+                                <input type="text" id="input_pencapaian_umum" placeholder="Contoh: PERAK / GANGSA">
+                            </div>
+                        </div>
+
+                        <hr style="margin: 30px 0; border-top: 1px solid var(--border);">
+
+                        <!-- Student List Builder -->
+                        <h3 style="margin-bottom: 15px; font-size: 1.1rem;">Senarai Peserta</h3>
+                        <div class="form-grid" style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label>Nama Murid</label>
+                                <input type="text" id="temp_nama" list="student_list" placeholder="Nama Penuh Murid">
+                                <datalist id="student_list"></datalist>
+                            </div>
+                            <div class="form-group">
+                                <label>Kelas</label>
+                                <input type="text" id="temp_kelas" placeholder="Contoh: 4M">
+                            </div>
+                            <div class="form-group">
+                                <label>Individu</label>
+                                <input type="text" id="temp_pencapaian" placeholder="Jika berbeza">
+                            </div>
+                        </div>
+                        <button type="button" id="addStudentBtn" class="btn"
+                            style="background: var(--primary-light); color: var(--primary); width: 100%; margin: 10px 0 20px;">+
+                            Tambah Murid</button>
+
+                        <div id="studentListContainer"
+                            style="margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px;">
+                            <!-- Student items will appear here -->
+                        </div>
+
+                        <button type="button" id="addRecordBtn" class="btn btn-primary" style="width: 100%;">TAMBAH
+                            REKOD KE JADUAL UTAMA</button>
+
+                        <div style="margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                            <button type="button" id="btnSavePDF" class="btn"
+                                style="background: #10b981; color: white;">Simpan PDF</button>
+                            <button type="button" id="btnExportExcel" class="btn"
+                                style="background: #3b82f6; color: white;">Eksport Excel</button>
+                            <button type="button"
+                                onclick="window.open('https://drive.google.com/drive/folders/1dwTbuM2uaQHQrxkrBffPPmbp5RIoJIC2', '_blank')"
+                                class="btn" style="background: #059669; color: white; font-weight: 700;">📁 Buka
+                                Drive</button>
+                        </div>
+                        <button type="button" id="btnClearAll" class="btn"
+                            style="background: #ef4444; color: white; width: 100%; margin-top: 10px;">Padam
+                            Semua</button>
+                    </form>
+                </section>
+            </div>
+
+            <!-- Preview Section (Visible & Printable) -->
+            <div class="preview-container" id="pencapaian-paper"
+                style="margin-top: 40px; background: white; padding: 20mm; border-radius: 8px; box-shadow: var(--shadow-md);">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <img src="school_logo.jpg" alt="School Logo" style="width: 60px; margin-bottom: 10px;">
+                    <h3 style="text-transform: uppercase; font-size: 1.2rem; margin-bottom: 5px;">SJKT SUNGAI TOK PAWANG
+                    </h3>
+                    <h4 style="text-transform: uppercase; font-weight: 800;">REKOD PENCAPAIAN MURID DALAM KOKURIKULUM
+                        TAHUN 2026</h4>
+                </div>
+
+                <table class="pencapaian-table" id="mainTable">
+                    <thead>
+                        <tr>
+                            <th width="5%">BIL.</th>
+                            <th width="10%">TARIKH</th>
+                            <th width="30%">NAMA</th>
+                            <th width="5%">KELAS</th>
+                            <th width="25%">ACARA/PROGRAM</th>
+                            <th width="15%">GURU PENGIRING</th>
+                            <th width="10%">PERINGKAT</th>
+                            <th width="10%">PENCAPAIAN</th>
+                            <th width="10%" class="action-col">TINDAKAN</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Javascript will populate this -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+
+
+    <!-- Cloud Sync -->
+    <script src="sync_service.js"></script>
+    <script src="data_seed.js"></script>
+    <script src="pencapaian.js"></script>
+</body>
+
+</html>

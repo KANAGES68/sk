@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="ms">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Kokurikulum STSTP</title>
+    <!-- Google Fonts: Montserrat -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- SheetJS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --accent-cyan: #0ea5e9;
+            --accent-pink: #d946ef;
+            --accent-teal: #14b8a6;
+            --house-merah: #b91c1c;
+            --house-biru: #1d4ed8;
+            --house-kuning: #ca8a04;
+            --house-hijau: #15803d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* Modal / Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .login-card h2 {
+            margin-bottom: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .login-card p {
+            color: var(--text-secondary);
+            margin-bottom: 25px;
+            font-size: 0.85rem;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 12px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: white;
+            text-align: center;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        .btn-login-submit {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent-cyan);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        /* Dashboard Styles */
+        #dashboardContent {
+            padding: 20px;
+        }
+
+        .dashboard-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-left h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .header-left p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .access-badge {
+            padding: 6px 15px;
+            border-radius: 99px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-view {
+            background: #4b5563;
+            color: white;
+        }
+
+        .badge-admin {
+            background: #15803d;
+            color: white;
+        }
+
+        .btn-admin-login {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-admin-login:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Rest of existing styles... */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-card .label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .stat-card .value {
+            font-size: 2.2rem;
+            font-weight: 800;
+        }
+
+        .stat-card.cyan .value {
+            color: var(--accent-cyan);
+        }
+
+        .stat-card.pink .value {
+            color: var(--accent-pink);
+        }
+
+        .stat-card.amber .value {
+            color: #f59e0b;
+        }
+
+        .house-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .house-card {
+            padding: 15px 20px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .house-card.merah {
+            background: var(--house-merah);
+        }
+
+        .house-card.biru {
+            background: var(--house-biru);
+        }
+
+        .house-card.kuning {
+            background: var(--house-kuning);
+        }
+
+        .house-card.hijau {
+            background: var(--house-hijau);
+        }
+
+        .controls-section {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .search-container {
+            flex: 2;
+            min-width: 300px;
+        }
+
+        .dropdown-container {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: white;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 500;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.1s, opacity 0.2s;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-reset {
+            background: #4b5563;
+        }
+
+        .btn-download {
+            background: var(--accent-teal);
+        }
+
+        .btn-selected {
+            background: #4f46e5;
+        }
+
+        .btn-category {
+            background: #0891b2;
+            position: relative;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: #1e293b;
+            min-width: 250px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            z-index: 100;
+            margin-top: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dropdown-content a {
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            display: block;
+            font-size: 0.85rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .dropdown-content a:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .lock-icon {
+            font-size: 0.9rem;
+        }
+
+        .table-container {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow-x: auto;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th {
+            background: rgba(15, 23, 42, 0.5);
+            padding: 18px 15px;
+            text-align: left;
+            color: var(--text-secondary);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .pill {
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            display: inline-block;
+        }
+
+        .gender-l {
+            background: rgba(14, 165, 233, 0.2);
+            color: var(--accent-cyan);
+        }
+
+        .gender-p {
+            background: rgba(217, 70, 239, 0.2);
+            color: var(--accent-pink);
+        }
+
+        .h-merah {
+            background: var(--house-merah);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .h-biru {
+            background: var(--house-biru);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .h-kuning {
+            background: var(--house-kuning);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .h-hijau {
+            background: var(--house-hijau);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Checkbox Styling */
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .btn-edit {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .btn-edit:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        /* Edit Modal Specific Styles */
+        .edit-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .edit-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .edit-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .edit-form-group label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .btn-save-edit {
+            background: var(--accent-teal);
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+
+
+    <!-- Edit Student Modal -->
+    <div id="editModal" class="modal-overlay">
+        <div class="edit-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 id="modalTitle" style="font-weight: 800; text-transform: uppercase;">Kemaskini Data Murid</h2>
+                <button onclick="closeEdit()"
+                    style="background:none; border:none; color:var(--text-secondary); cursor:pointer; font-size:1.5rem;">&times;</button>
+            </div>
+            <input type="hidden" id="editOriginalNoKP">
+            <input type="hidden" id="editMode" value="edit">
+            <div class="edit-form-grid">
+                <div class="edit-form-group" style="grid-column: span 2;">
+                    <label>Nama Penuh</label>
+                    <input type="text" id="editNama" class="login-input" style="text-align: left;">
+                </div>
+                <div class="edit-form-group">
+                    <label>No. KP</label>
+                    <input type="text" id="editNoKP" class="login-input" style="text-align: left;">
+                </div>
+                <div class="edit-form-group">
+                    <label>Jantina</label>
+                    <select id="editJantina"
+                        style="background: #0f172a; border: 1px solid #334155; border-radius: 8px; color: white; padding: 12px;">
+                        <option value="L">Lelaki</option>
+                        <option value="P">Perempuan</option>
+                    </select>
+                </div>
+                <div class="edit-form-group">
+                    <label>Kelas</label>
+                    <input type="text" id="editKelas" class="login-input" style="text-align: left;">
+                </div>
+                <div class="edit-form-group">
+                    <label>Rumah Sukan</label>
+                    <select id="editRumah"
+                        style="background: #0f172a; border: 1px solid #334155; border-radius: 8px; color: white; padding: 12px;">
+                        <option value="MERAH">MERAH</option>
+                        <option value="BIRU">BIRU</option>
+                        <option value="KUNING">KUNING</option>
+                        <option value="HIJAU">HIJAU</option>
+                    </select>
+                </div>
+                <div class="edit-form-group">
+                    <label>Unit Uniform</label>
+                    <input type="text" id="editUniform" class="login-input" style="text-align: left;">
+                </div>
+                <div class="edit-form-group">
+                    <label>Kelab / Persatuan</label>
+                    <input type="text" id="editKelab" class="login-input" style="text-align: left;">
+                </div>
+                <div class="edit-form-group" style="grid-column: span 2;">
+                    <label>Sukan / Permainan</label>
+                    <input type="text" id="editSukan" class="login-input" style="text-align: left;">
+                </div>
+            </div>
+            <button id="saveEditBtn" onclick="saveStudentEdit()" class="btn btn-save-edit"
+                style="width:100%; justify-content: center;">Simpan
+                Perubahan</button>
+        </div>
+    </div>
+
+    <div id="dashboardContent">
+        <div class="dashboard-wrapper">
+            <div class="nav-bar"
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: var(--card-bg); padding: 15px 25px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.05);">
+                <div class="nav-left">
+                    <a href="index.html"
+                        style="color:var(--accent-cyan); font-size:0.9rem; text-decoration:none; font-weight:700; display: flex; align-items: center; gap: 8px;">
+                        &larr; Utama (Portal)
+                    </a>
+                </div>
+                <div class="nav-right" style="display: flex; align-items: center; gap: 15px;">
+
+                    <div class="year-badge"
+                        style="background: rgba(255, 255, 255, 0.1); padding: 6px 15px; border-radius: 99px; font-weight: 700; font-size: 0.8rem; border: 1px solid rgba(255, 255, 255, 0.1);">
+                        2026
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="label">Jumlah Pelajar</span>
+                    <span class="value" id="stat-total">0</span>
+                </div>
+                <div class="stat-card cyan">
+                    <span class="label">Lelaki</span>
+                    <span class="value" id="stat-l">0</span>
+                </div>
+                <div class="stat-card pink">
+                    <span class="label">Perempuan</span>
+                    <span class="value" id="stat-p">0</span>
+                </div>
+                <div class="stat-card amber">
+                    <span class="label">Jumlah Kelas</span>
+                    <span class="value" id="stat-kelas">0</span>
+                </div>
+            </div>
+
+            <!-- House Cards -->
+            <div class="house-grid">
+                <div class="house-card merah"><span>RUMAH MERAH</span><span id="house-merah-cnt">0</span></div>
+                <div class="house-card biru"><span>RUMAH BIRU</span><span id="house-biru-cnt">0</span></div>
+                <div class="house-card kuning"><span>RUMAH KUNING</span><span id="house-kuning-cnt">0</span></div>
+                <div class="house-card hijau"><span>RUMAH HIJAU</span><span id="house-hijau-cnt">0</span></div>
+            </div>
+
+            <div class="controls-section">
+                <div class="filter-row">
+                    <div class="search-container"><input type="text" id="searchName"
+                            placeholder="Cari nama atau No. KP..."></div>
+                    <div class="dropdown-container"><select id="filterKelas">
+                            <option value="">Semua Kelas</option>
+                        </select></div>
+                    <div class="dropdown-container"><select id="filterUniform">
+                            <option value="">Semua Unit Uniform</option>
+                        </select></div>
+                    <div class="dropdown-container"><select id="filterKelab">
+                            <option value="">Semua Kelab</option>
+                        </select></div>
+                    <div class="dropdown-container"><select id="filterSukan">
+                            <option value="">Semua Sukan</option>
+                        </select></div>
+                    <div class="dropdown-container"><select id="filterRumah">
+                            <option value="">Semua Rumah</option>
+                            <option value="MERAH">Rumah Merah</option>
+                            <option value="BIRU">Rumah Biru</option>
+                            <option value="KUNING">Rumah Kuning</option>
+                            <option value="HIJAU">Rumah Hijau</option>
+                        </select></div>
+                </div>
+
+                <div class="action-row">
+                    <button onclick="resetFilters()" class="btn btn-reset">Reset</button>
+                    <button onclick="exportToExcel('filtered')" class="btn btn-download">
+                        📥 Muat Turun Hasil Tapisan
+                    </button>
+                    <button onclick="handleAdminAction('exportAll')" class="btn" style="background:#4b5563;">
+                        Muat Turun Semua
+                    </button>
+                    <button onclick="handleAdminAction('exportSelected')" id="btnExportSelected"
+                        class="btn btn-selected" style="display:none;">
+                        Muat Turun Pilihan (<span id="selectedCount">0</span>)
+                    </button>
+                    <button onclick="handleAdminAction('resetData')" class="btn" style="background:#6b7280;">
+                        Reset Data ke Asal
+                    </button>
+                    <button id="btnAddStudent" onclick="handleAdminAction('addStudent')" class="btn"
+                        style="background:#059669; margin-left:10px;">
+                        Tambah Murid Baru
+                    </button>
+                    <!-- --- Data Maintenance --- -->
+                    <button onclick="handleAdminAction('backupData')" class="btn"
+                        style="background:#8b5cf6; margin-left:10px;">
+                        Backup (JSON)
+                    </button>
+                    <button
+                        onclick="window.open('https://drive.google.com/drive/folders/1dwTbuM2uaQHQrxkrBffPPmbp5RIoJIC2', '_blank')"
+                        class="btn" style="background:#059669; margin-left:10px; color:white; font-weight:700;">
+                        📁 Buka Google Drive
+                    </button>
+                    <button onclick="handleAdminAction('restoreData')" class="btn"
+                        style="background:#ec4899; margin-left:10px;">
+                        Restore/Merge
+                    </button>
+                    <button id="btnEraseAll" onclick="handleAdminAction('eraseAllData')" class="btn"
+                        style="background:#ef4444; margin-left:10px; display:none;">
+                        ERASE ALL DATA
+                    </button>
+                    <input type="file" id="restoreFile" style="display:none;" accept=".json" multiple
+                        onchange="processRestore(this)">
+                    <button onclick="handleAdminAction('uploadExcel')" class="btn"
+                        style="background:#0ea5e9; margin-left:10px;">
+                        Muat Naik Excel (Upload)
+                    </button>
+                    <input type="file" id="excelFile" style="display:none;" accept=".xlsx, .xls"
+                        onchange="processExcelUpload(this)">
+                    <div class="dropdown-container btn-category" style="margin-left:auto;">
+                        <button class="btn" style="background:var(--accent-teal);"
+                            onclick="handleAdminAction('toggleCatDropdown', event)">
+                            Muat Turun Mengikut...
+                        </button>
+                        <div class="dropdown-content" id="catDropdown">
+                            <a href="#" onclick="exportByCategory('rumah')">Mengikut Rumah Sukan</a>
+                            <a href="#" onclick="exportByCategory('uniform')">Mengikut Unit Uniform</a>
+                            <a href="#" onclick="exportByCategory('kelab')">Mengikut Kelab/Persatuan</a>
+                            <a href="#" onclick="exportByCategory('permainan')">Mengikut Sukan/Permainan</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:40px;"><input type="checkbox" id="selectAll"
+                                    onclick="toggleSelectAll(this)"></th>
+                            <th style="width:50px;">Bil</th>
+                            <th style="width:140px;">No. KP</th>
+                            <th>Nama</th>
+                            <th>Kelas</th>
+                            <th>Uniform</th>
+                            <th>Kelab</th>
+                            <th>Sukan</th>
+                            <th>Rumah</th>
+                            <th id="thAdmin" style="width:120px;">Tindakan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cloud Sync -->
+    <script src="sync_service.js"></script>
+    <!-- Student Data Seed -->
+    <script src="data_seed.js"></script>
+    <script>
+        let selectedIds = new Set();
+        let currentFilteredData = [];
+        document.addEventListener('DOMContentLoaded', () => {
+            // Always show admin features
+            document.getElementById('thAdmin').style.display = 'table-cell';
+            const eraseAllBtn = document.getElementById('btnEraseAll');
+            if (eraseAllBtn) eraseAllBtn.style.display = 'inline-flex';
+
+
+            // Load persistent student data
+            const savedData = localStorage.getItem('student_data_2026');
+            let parsedData = null;
+            try { parsedData = savedData ? JSON.parse(savedData) : null; } catch (e) { }
+
+            if (parsedData && parsedData.length > 0) {
+                // If we have saved data, override the one from data_seed.js
+                window.originalStudentData = [...studentData];
+                studentData = parsedData;
+            } else if (typeof studentData !== 'undefined' && studentData.length > 0) {
+                // --- AUTO-SEED LOGIC for New Users ---
+                console.log('New user detected or empty database in Dashboard. Seeding student data.');
+                window.originalStudentData = [...studentData];
+                localStorage.setItem('student_data_2026', JSON.stringify(studentData));
+                if (window.SyncService) SyncService.push('student_data_2026');
+            }
+
+            initDashboard();
+
+            // Start Auto-Sync and refresh data on update
+            SyncService.startAutoSync(() => {
+                refreshData();
+                console.log("Dashboard refreshed via Auto-Sync");
+            });
+
+
+            document.addEventListener('click', () => {
+                const dropdown = document.getElementById('catDropdown');
+                if (dropdown) dropdown.style.display = 'none';
+            });
+        });
+
+
+
+        function handleAdminAction(action, event) {
+
+            if (action === 'exportAll') exportToExcel('all');
+            if (action === 'exportSelected') exportSelected();
+            if (action === 'resetData') resetToSeed();
+            if (action === 'addStudent') openAddStudentModal();
+            if (action === 'toggleCatDropdown') toggleCatDropdown(event);
+            if (action === 'backupData') backupAllData();
+            if (action === 'restoreData') document.getElementById('restoreFile').click();
+            if (action === 'uploadExcel') document.getElementById('excelFile').click();
+            if (action === 'eraseAllData') eraseAllData();
+        }
+
+        function initDashboard() {
+            currentFilteredData = [...studentData];
+            populateFilters();
+            render();
+
+            document.getElementById('searchName').addEventListener('input', runFilters);
+            document.getElementById('filterKelas').addEventListener('change', runFilters);
+            document.getElementById('filterUniform').addEventListener('change', runFilters);
+            document.getElementById('filterKelab').addEventListener('change', runFilters);
+            document.getElementById('filterSukan').addEventListener('change', runFilters);
+            document.getElementById('filterRumah').addEventListener('change', runFilters);
+        }
+
+        /**
+         * Refresh data from localStorage and update UI
+         * Call this after sync or external data changes
+         */
+        function refreshData() {
+            const savedData = localStorage.getItem('student_data_2026');
+            if (savedData) {
+                studentData = JSON.parse(savedData);
+            }
+
+            // Clear and repopulate filter dropdowns
+            const filterIds = ['filterKelas', 'filterUniform', 'filterKelab', 'filterSukan'];
+            filterIds.forEach(id => {
+                const select = document.getElementById(id);
+                // Keep the first option (All/Semua)
+                while (select.options.length > 1) {
+                    select.remove(1);
+                }
+            });
+
+            populateFilters();
+            runFilters(); // This will update currentFilteredData and re-render
+        }
+
+
+        function populateFilters() {
+            const getUnique = (key) => [...new Set(studentData.map(s => s[key]).filter(v => v && v !== '-'))].sort();
+            fillSelect('filterKelas', getUnique('kelas'));
+            fillSelect('filterUniform', getUnique('uniform'));
+            fillSelect('filterKelab', getUnique('kelab'));
+            fillSelect('filterSukan', getUnique('permainan'));
+        }
+
+        function fillSelect(id, values) {
+            const select = document.getElementById(id);
+            values.forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v;
+                opt.innerText = v;
+                select.appendChild(opt);
+            });
+        }
+
+        function runFilters() {
+            const search = document.getElementById('searchName').value.toLowerCase();
+            const kelas = document.getElementById('filterKelas').value;
+            const uniform = document.getElementById('filterUniform').value;
+            const kelab = document.getElementById('filterKelab').value;
+            const sukan = document.getElementById('filterSukan').value;
+            const rumah = document.getElementById('filterRumah').value;
+
+            currentFilteredData = studentData.filter(s => {
+                const matchesSearch = s.nama.toLowerCase().includes(search) || s.nokp.includes(search);
+                const matchesKelas = !kelas || s.kelas === kelas;
+                const matchesUniform = !uniform || s.uniform === uniform;
+                const matchesKelab = !kelab || s.kelab === kelab;
+                const matchesSukan = !sukan || s.permainan === sukan;
+                const matchesRumah = !rumah || s.rumah.toUpperCase() === rumah;
+                return matchesSearch && matchesKelas && matchesUniform && matchesKelab && matchesSukan && matchesRumah;
+            });
+
+            render();
+        }
+
+        function resetFilters() {
+            document.getElementById('searchName').value = '';
+            document.getElementById('filterKelas').selectedIndex = 0;
+            document.getElementById('filterUniform').selectedIndex = 0;
+            document.getElementById('filterKelab').selectedIndex = 0;
+            document.getElementById('filterSukan').selectedIndex = 0;
+            document.getElementById('filterRumah').selectedIndex = 0;
+            runFilters();
+        }
+
+        function render() {
+            renderTable();
+            renderStats();
+            updateSelectedUI();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            currentFilteredData.forEach(s => {
+                const checked = selectedIds.has(s.nokp) ? 'checked' : '';
+                const hClass = `h-${s.rumah.toLowerCase()}`;
+                const gClass = s.jantina === 'L' ? 'gender-l' : 'gender-p';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><input type="checkbox" class="student-checkbox" value="${s.nokp}" ${checked} onchange="handleRowSelect(this)"></td>
+                    <td>${s.bil}</td>
+                    <td>${s.nokp}</td>
+                    <td style="font-weight:700;">${s.nama}</td>
+                    <td><span class="pill" style="background:rgba(245,158,11,0.1); color:#f59e0b;">${s.kelas}</span></td>
+                    <td>${s.uniform || '-'}</td>
+                    <td>${s.kelab || '-'}</td>
+                    <td>${s.permainan || '-'}</td>
+                    <td><span class="pill ${hClass}">${s.rumah}</span></td>
+                    <td class="admin-cell" style="text-align:center;">
+                        <div style="display:flex; gap:5px; justify-content:center;">
+                            <button class="btn-edit" onclick="editStudent('${s.nokp}')">Edit</button>
+                            <button class="btn-edit" style="color:#ef4444; border-color:rgba(239,68,68,0.3);" onclick="deleteStudent('${s.nokp}')">Padam</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            updateSelectAllCheckbox();
+        }
+
+        function renderStats() {
+            document.getElementById('stat-total').innerText = currentFilteredData.length;
+            document.getElementById('stat-l').innerText = currentFilteredData.filter(s => s.jantina === 'L').length;
+            document.getElementById('stat-p').innerText = currentFilteredData.filter(s => s.jantina === 'P').length;
+            document.getElementById('stat-kelas').innerText = [...new Set(currentFilteredData.map(s => s.kelas))].length;
+
+            const counts = (r) => currentFilteredData.filter(s => s.rumah.toLowerCase() === r).length;
+            document.getElementById('house-merah-cnt').innerText = counts('merah');
+            document.getElementById('house-biru-cnt').innerText = counts('biru');
+            document.getElementById('house-kuning-cnt').innerText = counts('kuning');
+            document.getElementById('house-hijau-cnt').innerText = counts('hijau');
+        }
+
+        function handleRowSelect(cb) {
+            if (cb.checked) selectedIds.add(cb.value);
+            else selectedIds.delete(cb.value);
+            updateSelectedUI();
+        }
+
+        function toggleSelectAll(master) {
+            const cbs = document.querySelectorAll('.student-checkbox');
+            cbs.forEach(cb => {
+                cb.checked = master.checked;
+                if (master.checked) selectedIds.add(cb.value);
+                else selectedIds.delete(cb.value);
+            });
+            updateSelectedUI();
+        }
+
+        function updateSelectedUI() {
+            const count = selectedIds.size;
+            const btn = document.getElementById('btnExportSelected');
+            const countSpan = document.getElementById('selectedCount');
+            btn.style.display = count > 0 ? 'inline-flex' : 'none';
+            countSpan.innerText = count;
+        }
+
+        function updateSelectAllCheckbox() {
+            const master = document.getElementById('selectAll');
+            const cbs = document.querySelectorAll('.student-checkbox');
+            if (cbs.length === 0) { master.checked = false; return; }
+            master.checked = Array.from(cbs).every(cb => cb.checked);
+        }
+
+        function toggleCatDropdown(e) {
+            const dropdown = document.getElementById('catDropdown');
+            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+            e.stopPropagation();
+        }
+
+        // --- Export Functions ---
+
+        function exportToExcel(mode = 'filtered') {
+            const data = mode === 'all' ? studentData : currentFilteredData;
+            const fn = mode === 'all' ? 'DATA_KOKO_STSTP_SEMUA' : 'DATA_KOKO_STSTP_TAPISAN';
+            generateXlsx(data, fn);
+        }
+
+        function exportSelected() {
+            const data = studentData.filter(s => selectedIds.has(s.nokp));
+            generateXlsx(data, 'DATA_KOKO_STSTP_PILIHAN');
+        }
+
+        async function exportByCategory(cat) {
+            const unique = [...new Set(studentData.map(s => s[cat]).filter(v => v && v !== '-'))];
+            for (const val of unique) {
+                const data = studentData.filter(s => s[cat] === val);
+                if (data.length > 0) {
+                    const fn = `DATA_KOKO_${cat.toUpperCase()}_${val.replace(/[^a-z0-9]/gi, '_')}`;
+                    generateXlsx(data, fn);
+                    await new Promise(r => setTimeout(r, 400));
+                }
+            }
+        }
+
+        function generateXlsx(data, filename) {
+            if (!data.length) return alert('Tiada data.');
+            const sheetData = data.map(s => ({
+                'Bil': s.bil,
+                'No. KP': s.nokp,
+                'Nama': s.nama,
+                'Kelas': s.kelas,
+                'Jantina': s.jantina,
+                'Rumah Sukan': s.rumah,
+                'Kelab/Persatuan': s.kelab,
+                'Sukan/Permainan': s.permainan,
+                'Unit Beruniform': s.uniform
+            }));
+            const ws = XLSX.utils.json_to_sheet(sheetData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Data Murid");
+            XLSX.writeFile(wb, `${filename}.xlsx`);
+        }
+
+        // --- Admin Edit Functions ---
+
+        function editStudent(nokp) {
+            const s = studentData.find(m => m.nokp === nokp);
+            if (!s) return;
+
+            document.getElementById('modalTitle').innerText = 'Kemaskini Data Murid';
+            document.getElementById('editMode').value = 'edit';
+            document.getElementById('saveEditBtn').innerText = 'Simpan Perubahan';
+            document.getElementById('editOriginalNoKP').value = s.nokp;
+            document.getElementById('editNama').value = s.nama;
+            document.getElementById('editNoKP').value = s.nokp;
+            document.getElementById('editJantina').value = s.jantina;
+            document.getElementById('editKelas').value = s.kelas;
+            document.getElementById('editRumah').value = s.rumah;
+            document.getElementById('editUniform').value = s.uniform || '-';
+            document.getElementById('editKelab').value = s.kelab || '-';
+            document.getElementById('editSukan').value = s.permainan || '-';
+
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function openAddStudentModal() {
+            document.getElementById('modalTitle').innerText = 'Tambah Murid Baru';
+            document.getElementById('editMode').value = 'add';
+            document.getElementById('saveEditBtn').innerText = 'Tambah Murid';
+            document.getElementById('editOriginalNoKP').value = '';
+            document.getElementById('editNama').value = '';
+            document.getElementById('editNoKP').value = '';
+            document.getElementById('editJantina').value = 'L';
+            document.getElementById('editKelas').value = '';
+            document.getElementById('editRumah').value = 'MERAH';
+            document.getElementById('editUniform').value = '-';
+            document.getElementById('editKelab').value = '-';
+            document.getElementById('editSukan').value = '-';
+
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function closeEdit() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        async function saveStudentEdit() {
+            const mode = document.getElementById('editMode').value;
+            const nama = document.getElementById('editNama').value.toUpperCase();
+            const nokp = document.getElementById('editNoKP').value;
+            const jantina = document.getElementById('editJantina').value;
+            const kelas = document.getElementById('editKelas').value.toUpperCase();
+            const rumah = document.getElementById('editRumah').value;
+            const uniform = document.getElementById('editUniform').value.toUpperCase();
+            const kelab = document.getElementById('editKelab').value.toUpperCase();
+            const permainan = document.getElementById('editSukan').value.toUpperCase();
+
+            // Debug logging
+            console.log('Saving student data:', { nama, nokp, jantina, kelas, rumah, uniform, kelab, permainan });
+
+            if (!nama || !nokp || !kelas) {
+                alert('Sila isi maklumat Nama, No. KP dan Kelas.');
+                return;
+            }
+
+            if (mode === 'edit') {
+                const originalNoKP = document.getElementById('editOriginalNoKP').value;
+                const idx = studentData.findIndex(s => s.nokp === originalNoKP);
+                if (idx === -1) return;
+
+                studentData[idx] = {
+                    ...studentData[idx],
+                    nama, nokp, jantina, kelas, rumah, uniform, kelab, permainan
+                };
+                console.log('Updated student:', studentData[idx]);
+            } else {
+                // Check if KP already exists
+                if (studentData.some(s => s.nokp === nokp)) {
+                    alert('No. KP ini sudah wujud dalam sistem.');
+                    return;
+                }
+
+                const newStudent = {
+                    bil: studentData.length + 1,
+                    nama, nokp, jantina, kelas, rumah, uniform, kelab, permainan
+                };
+                studentData.push(newStudent);
+                console.log('Added new student:', newStudent);
+            }
+
+            localStorage.setItem('student_data_2026', JSON.stringify(studentData));
+            console.log('Data saved to localStorage');
+            await SyncService.push('student_data_2026');
+            closeEdit();
+            refreshData(); // Refresh data and filters to include any new values
+            alert(mode === 'edit' ? 'Data murid berjaya dikemaskini!' : 'Murid baru berjaya ditambah!');
+        }
+
+        async function deleteStudent(nokp) {
+            if (confirm('Adakah anda pasti mahu memadam data murid ini?')) {
+                const idx = studentData.findIndex(s => s.nokp === nokp);
+                if (idx !== -1) {
+                    studentData.splice(idx, 1);
+                    // Re-bill students
+                    studentData.forEach((s, i) => s.bil = i + 1);
+                    localStorage.setItem('student_data_2026', JSON.stringify(studentData));
+                    await SyncService.push('student_data_2026');
+                    refreshData(); // Refresh data and filters
+                    alert('Data murid telah dipadam.');
+                }
+            }
+        }
+
+        async function resetToSeed() {
+            if (confirm('Adakah anda pasti mahu set semula semua data kepada asal? Semua perubahan manual akan dipadam.')) {
+                // Properly restore from original seed data
+                if (window.originalStudentData && window.originalStudentData.length > 0) {
+                    studentData = [...window.originalStudentData];
+                    localStorage.setItem('student_data_2026', JSON.stringify(studentData));
+                    await SyncService.push('student_data_2026');
+                    alert('Data telah ditetapkan semula ke asal.');
+                    location.reload();
+                } else {
+                    // Fallback if original is missing
+                    localStorage.removeItem('student_data_2026');
+                    location.reload();
+                }
+            }
+        }
+
+        // --- Data Management (Backup/Restore) ---
+
+        function backupAllData() {
+            const data = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                // Collect relevant keys
+                if (key.startsWith('att_') ||
+                    key === 'student_data_2026' ||
+                    key === 'rekod_hantaran_data' ||
+                    key === 'student_pencapaian_2026' ||
+                    key === 'guru_records_2026') {
+                    data[key] = localStorage.getItem(key);
+                }
+            }
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `EKOKO_Backup_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function processRestore(input) {
+            const files = Array.from(input.files);
+            if (files.length === 0) return;
+
+            if (!confirm(`Anda telah memilih ${files.length} fail. Adakah anda mahu gabungkan (Merge) semua data ini ke dalam sistem?`)) {
+                input.value = '';
+                return;
+            }
+
+            let loadedCount = 0;
+            const allIncomingData = {};
+
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        Object.keys(data).forEach(key => {
+                            if (key.startsWith('att_')) {
+                                // Accumulate attendance IDs
+                                if (!allIncomingData[key]) allIncomingData[key] = new Set();
+                                const ids = JSON.parse(data[key]) || [];
+                                ids.forEach(id => allIncomingData[key].add(id));
+                            } else {
+                                // For non-attendance (students/records), last file wins or just keep latest
+                                allIncomingData[key] = data[key];
+                            }
+                        });
+
+                        loadedCount++;
+                        if (loadedCount === files.length) {
+                            applyBulkMerge(allIncomingData);
+                        }
+                    } catch (err) {
+                        console.error('Error reading file:', file.name, err);
+                    }
+                };
+                reader.readAsText(file);
+            });
+            input.value = '';
+        }
+
+        function applyBulkMerge(mergedData) {
+            Object.keys(mergedData).forEach(async key => {
+                if (key.startsWith('att_')) {
+                    const existing = JSON.parse(localStorage.getItem(key)) || [];
+                    const incoming = Array.from(mergedData[key]);
+                    const uniqueMerged = [...new Set([...existing, ...incoming])];
+                    localStorage.setItem(key, JSON.stringify(uniqueMerged));
+                } else {
+                    localStorage.setItem(key, mergedData[key]);
+                }
+                // Push merged change to cloud
+                SyncService.push(key);
+            });
+            refreshData(); // Use refreshData instead of page reload
+            alert('Semua fail berjaya digabungkan!');
+        }
+
+        async function eraseAllData() {
+            if (!isAdmin) return; // Strict lock
+            if (!confirm('AMARAN: Ini akan memadam SEMUA DATA kehadiran, pencapaian, dan database pelajar dari komputer ini. Adakah anda pasti?')) return;
+            if (!confirm('Sahkan sekali lagi: Padam semua data? (Ini tidak boleh diundurkan)')) return;
+
+            const keysToClear = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('att_') ||
+                    key === 'student_data_2026' ||
+                    key === 'rekod_hantaran_data' ||
+                    key === 'student_pencapaian_2026' ||
+                    key === 'guru_records_2026') {
+                    keysToClear.push(key);
+                }
+            }
+
+            // Clear locally and push deletions to Cloud
+            for (const key of keysToClear) {
+                await SyncService.remove(key);
+                localStorage.removeItem(key);
+            }
+
+            alert('SEMUA DATA TELAH DIPADAM. Halaman akan dimuat semula.');
+            location.reload();
+        }
+
+        function processExcelUpload(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            if (!confirm('Adakah anda mahu menggantikan database pelajar sedia ada dengan data dari fail Excel ini?')) {
+                input.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = async function (e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+
+                    if (jsonData.length === 0) {
+                        alert('Fail Excel kosong atau tidak sah.');
+                        return;
+                    }
+
+                    // Mapping Excel columns to student database fields
+                    const newStudentData = jsonData.map((row, index) => {
+                        // Normalize keys to support various common column headers
+                        const findVal = (keys) => {
+                            const foundKey = Object.keys(row).find(k =>
+                                keys.some(search => k.toUpperCase().includes(search.toUpperCase()))
+                            );
+                            return foundKey ? row[foundKey] : '';
+                        };
+
+                        return {
+                            bil: index + 1,
+                            nokp: String(findVal(['KP', 'IC', 'KAD PENGENALAN']) || '').replace(/[^0-9]/g, ''),
+                            nama: String(findVal(['NAMA']) || '').toUpperCase().trim(),
+                            kelas: String(findVal(['KELAS', 'DARJAH']) || '').toUpperCase().trim(),
+                            jantina: String(findVal(['JANTINA', 'SEX', 'GENDER']) || 'L').toUpperCase().charAt(0),
+                            rumah: String(findVal(['RUMAH', 'HOUSE']) || 'MERAH').toUpperCase().trim(),
+                            uniform: String(findVal(['UNIFORM', 'BERUNIFORM']) || '-').toUpperCase().trim(),
+                            kelab: String(findVal(['KELAB', 'PERSATUAN']) || '-').toUpperCase().trim(),
+                            permainan: String(findVal(['SUKAN', 'PERMAINAN']) || '-').toUpperCase().trim()
+                        };
+                    });
+
+                    // Basic validation: ensure at least some names/nokp exist
+                    if (newStudentData.every(s => !s.nama && !s.nokp)) {
+                        alert('Format Excel tidak dikenali. Sila pastikan terdapat ruang "Nama" dan "No. KP".');
+                        return;
+                    }
+
+                    studentData = newStudentData;
+                    localStorage.setItem('student_data_2026', JSON.stringify(studentData));
+                    await SyncService.push('student_data_2026');
+                    refreshData(); // Use refreshData instead of page reload
+                    alert(`Berjaya memuat naik ${newStudentData.length} rekod pelajar!`);
+                } catch (err) {
+                    console.error('Error parsing Excel:', err);
+                    alert('Ralat semasa memproses fail Excel. Pastikan fail adalah dalam format .xlsx atau .xls.');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            input.value = '';
+        }
+    </script>
+</body>
+
+</html>

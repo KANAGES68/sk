@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ms">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pencapaian Guru | E-KOKO</title>
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        /* Specific styles for Teacher Achievement */
+        .guru-table tr {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .guru-table td {
+            padding: 12px;
+            font-size: 0.9rem;
+        }
+
+        .event-list-item {
+            display: flex;
+            gap: 10px;
+            background: #f8fafc;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            align-items: center;
+        }
+
+        .remove-event {
+            color: #ef4444;
+            cursor: pointer;
+            font-weight: 800;
+        }
+
+        .action-btn {
+            padding: 4px 8px;
+            margin: 2px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .edit-btn {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+        }
+
+        @media print {
+
+            .no-print,
+            .action-col,
+            .action-cell {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar no-print">
+            <div style="text-align: center; margin-bottom: 40px;">
+                <img src="school_logo.jpg" alt="School Logo" style="width: 80px; margin-bottom: 10px;">
+                <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--primary);">E-KOKO</h2>
+                <p
+                    style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em;">
+                    SJKT Sungai Tok Pawang</p>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item">
+                    <span>🏠</span> Dashboard
+                </a>
+                <a href="kehadiran.html" class="nav-item">
+                    <span>📅</span> Kehadiran
+                </a>
+                <a href="pencapaian.html" class="nav-item">
+                    <span>🏆</span> Pencapaian Murid
+                </a>
+                <a href="pencapaian_guru.html" class="nav-item active">
+                    <span>👨‍🏫</span> Pencapaian Guru
+                </a>
+                <a href="laporan.html" class="nav-item">
+                    <span>📸</span> Laporan Aktiviti
+                </a>
+                <a href="dashboard.html" class="nav-item">
+                    <span>📊</span> Statistik & Data
+                </a>
+            </nav>
+
+            <div style="margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border);">
+                <p style="font-size: 0.75rem; color: var(--text-muted);">Sistem Pengurusan Kokurikulum &copy; 2026</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="dashboard-header no-print">
+                <div>
+                    <h1>Pencapaian Guru</h1>
+                    <p>Rekod sumbangan dan pencapaian guru dalam kokurikulum.</p>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 10px;">
+                    <a href="index.html" class="btn btn-primary" style="text-decoration: none;">← Kembali</a>
+
+                </div>
+            </header>
+
+            <div class="main-layout no-print">
+                <section class="form-section">
+                    <h2 style="margin-bottom: 20px; font-size: 1.25rem;">Input Data Pencapaian Guru</h2>
+                    <form id="guruForm">
+                        <div class="form-grid" style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+                            <div class="form-group" style="grid-column: span 2;">
+                                <label>Nama Guru</label>
+                                <input type="text" id="input_nama_guru" placeholder="Nama Penuh Guru"
+                                    list="teacher_names">
+                                <datalist id="teacher_names">
+                                    <option value="CAUCILIA A/P NANDAKUMAR">
+                                    <option value="DHARMAMBAL A/P MANIUM">
+                                    <option value="G. A. KOMALAH DEVI A/P K. GOBI">
+                                    <option value="GEETHAPRIYA A/P AMMIKAPATHI">
+                                    <option value="GOBINATH A/L SUBRAMANIAM">
+                                    <option value="KALAIYARASI A/P KRISHNAN">
+                                    <option value="KANAGES A/L MUTHIAH">
+                                    <option value="KANTHAMMAH A/P NADARAJAN">
+                                    <option value="KOSHELLADEVI A/P RAMAN">
+                                    <option value="KOTHAI A/P MUNIANDY">
+                                    <option value="MAGESVARAN A/L SUPERAMANIAM">
+                                    <option value="MALATHY A/P GNAUSELAM">
+                                    <option value="MARIAMAL A/P GENESAN">
+                                    <option value="MOGANAMBAL A/P BALKRISHNAN">
+                                    <option value="NITHIA SANTHINI A/P KALIAPPAN">
+                                    <option value="SARASVATHY A/P MUNIANDY">
+                                    <option value="SHOBA A/P A.RAJENTHIRAN">
+                                    <option value="SINGITA A/P ARUMUGAM">
+                                    <option value="TAMILARASI A/P KANDASAMY">
+                                    <option value="VANITHAMALAR A/P MUNIANDY">
+                                    <option value="SUNDARAMOORTHI A/L MURUGIAH">
+                                    <option value="SARVES A/P ELANGOVAN">
+                                    <option value="THANGAMANI A/P NARADARAJA">
+                                    <option value="PIRAMILA A/P GOPAL">
+                                </datalist>
+                            </div>
+                            <div class="form-group">
+                                <label>Jawatan</label>
+                                <input type="text" id="input_kelas_guru" placeholder="Contoh: Guru Penyelaras">
+                            </div>
+                        </div>
+
+                        <hr style="margin: 30px 0; border-top: 1px solid var(--border);">
+
+                        <h3 style="margin-bottom: 15px; font-size: 1.1rem;">Tambah Pencapaian</h3>
+                        <div class="form-group" style="margin-bottom: 15px;">
+                            <label>Kategori Aktiviti</label>
+                            <select id="temp_kategori">
+                                <option value="Unit Uniform">Unit Uniform</option>
+                                <option value="Kelab & Persatuan">Kelab & Persatuan</option>
+                                <option value="Sukan & Permainan">Sukan & Permainan</option>
+                                <option value="Rumah Sukan">Rumah Sukan</option>
+                            </select>
+                        </div>
+                        <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label>Tarikh</label>
+                                <input type="text" id="temp_tarikh" placeholder="20/1/2026">
+                            </div>
+                            <div class="form-group">
+                                <label>Peringkat</label>
+                                <select id="temp_peringkat">
+                                    <option value="SEKOLAH">SEKOLAH</option>
+                                    <option value="DAERAH">DAERAH</option>
+                                    <option value="NEGERI">NEGERI</option>
+                                    <option value="KEBANGSAAN">KEBANGSAAN</option>
+                                    <option value="ANTARABANGSA">ANTARABANGSA</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Nama Acara / Program</label>
+                            <textarea id="temp_acara" rows="2" placeholder="Nama penuh program"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Pencapaian</label>
+                            <input type="text" id="temp_pencapaian" placeholder="Contoh: Johan / Anugerah Khas">
+                        </div>
+
+                        <button type="button" id="addEventBtn" class="btn"
+                            style="background: var(--primary-light); color: var(--primary); width: 100%; margin-bottom: 20px;">+
+                            Tambah Acara</button>
+
+                        <div id="eventListContainer"
+                            style="margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px;">
+                            <!-- Events will appear here -->
+                        </div>
+
+                        <button type="button" id="addRecordBtn" class="btn btn-primary" style="width: 100%;">TAMBAH
+                            REKOD KE JADUAL UTAMA</button>
+
+                        <div style="margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                            <button type="button" id="btnSavePDF" class="btn"
+                                style="background: #10b981; color: white;">Simpan PDF</button>
+                            <button type="button"
+                                onclick="window.open('https://drive.google.com/drive/folders/1dwTbuM2uaQHQrxkrBffPPmbp5RIoJIC2', '_blank')"
+                                class="btn" style="background: #059669; color: white; font-weight: 700;">📁 Buka
+                                Drive</button>
+                            <button type="button" id="btnClearAll" class="btn"
+                                style="background: #ef4444; color: white;">Padam Semua</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+            <div class="preview-container" id="guru-paper"
+                style="margin-top: 40px; background: white; padding: 20mm; border-radius: 8px; box-shadow: var(--shadow-md);">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <img src="school_logo.jpg" alt="School Logo" style="width: 60px; margin-bottom: 10px;">
+                    <h3 style="text-transform: uppercase;">SJKT SUNGAI TOK PAWANG</h3>
+                    <h4 style="text-transform: uppercase; font-weight: 800;">REKOD PENCAPAIAN GURU DALAM KOKURIKULUM
+                        TAHUN 2026</h4>
+                </div>
+
+                <table class="pencapaian-table" id="mainTable">
+                    <thead>
+                        <tr>
+                            <th width="5%">BIL.</th>
+                            <th width="20%">NAMA GURU</th>
+                            <th width="15%">JAWATAN</th>
+                            <th width="10%">KATEGORI</th>
+                            <th width="25%">ACARA/PROGRAM</th>
+                            <th width="15%">PERINGKAT/TARIKH</th>
+                            <th width="10%">PENCAPAIAN</th>
+                            <th width="10%" class="action-col">TINDAKAN</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Data goes here -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+
+
+    <!-- Cloud Sync -->
+    <script src="sync_service.js"></script>
+    <script src="data_seed.js"></script>
+    <script src="pencapaian_guru.js"></script>
+</body>
+
+</html>

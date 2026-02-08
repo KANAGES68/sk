@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ms">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-KOKO | Rekod Penghantaran Laporan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        :root {
+            --primary: #10b981;
+            /* Green for OK */
+            --danger: #ef4444;
+            /* Red for X */
+            --glass-bg: rgba(15, 23, 42, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background-color: #020617;
+            color: #f8fafc;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .header-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header-logo img {
+            width: 80px;
+            margin-bottom: 10px;
+        }
+
+        .table-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 20px;
+            overflow-x: auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            color: #fff;
+        }
+
+        th,
+        td {
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 8px;
+            text-align: center;
+            min-width: 35px;
+        }
+
+        th {
+            background: rgba(14, 165, 233, 0.1);
+            color: #38bdf8;
+            font-weight: 600;
+        }
+
+        .unit-name {
+            text-align: left;
+            min-width: 200px;
+            font-weight: 600;
+        }
+
+        .category-row {
+            background: rgba(14, 165, 233, 0.05);
+            font-weight: 800;
+            color: #38bdf8;
+            letter-spacing: 0.05em;
+        }
+
+        .week-cell {
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            font-weight: 800;
+            border-radius: 4px;
+        }
+
+        .status-ok {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .status-x {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .stats-col {
+            font-weight: 800;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .catatan {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .box {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 800;
+        }
+
+        .nav-back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #38bdf8;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .nav-back:hover {
+            text-decoration: underline;
+        }
+
+
+
+        #mainContent {
+            display: block;
+            /* Visible by default */
+        }
+    </style>
+</head>
+
+<body>
+
+
+    <div class="container" id="mainContent">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <a href="index.html" class="nav-back" style="margin-bottom: 0;">← Kembali ke Portal</a>
+
+        </div>
+
+        <div class="header-logo">
+            <img id="schoolLogo" src="" alt="SJKT SUNGAI TOK PAWANG">
+            <h1 style="font-size: 1.8rem; margin: 0; letter-spacing: 0.02em;">REKOD PENGHANTARAN LAPORAN E-KOKO 2025
+            </h1>
+            <p style="color: #94a3b8; font-size: 0.9rem; margin-top: 5px;">SJKT SUNGAI TOK PAWANG, 08100 BEDONG, KEDAH
+            </p>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="box status-ok" style="background: rgba(16, 185, 129, 0.8); color: white;">OK</div>
+                <span>Siap Hantar</span>
+            </div>
+            <div class="legend-item">
+                <div class="box status-x" style="background: rgba(239, 68, 68, 0.8); color: white;">X</div>
+                <span>Belum Hantar</span>
+            </div>
+            <button id="wipeRekodBtn"
+                style="margin-left: 20px; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #ef4444; padding: 5px 15px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.8rem;">
+                🧨 SET SEMULA SEMUA
+            </button>
+        </div>
+
+        <div class="table-container">
+            <table id="rekodTable">
+                <thead>
+                    <tr>
+                        <th rowspan="2">BIL</th>
+                        <th rowspan="2">UNIT / PERSATUAN / SUKAN / PERMAINAN</th>
+                        <th colspan="24">MINGGU KEHANTARAN</th>
+                        <th colspan="4">% HANTAR</th>
+                        <th rowspan="2">CATATAN</th>
+                    </tr>
+                    <tr>
+                        <!-- Generate Weeks 1-24 -->
+                        ${Array.from({ length: 24 }, (_, i) => `<th>${i + 1}</th>`).join('')}
+                        <th class="stats-col">X</th>
+                        <th class="stats-col">OK</th>
+                        <th class="stats-col">JUM</th>
+                        <th class="stats-col">%</th>
+                    </tr>
+                </thead>
+                <tbody id="rekodBody">
+                    <!-- Loaded via JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Data dependencies -->
+    <!-- Cloud Sync -->
+    <script src="sync_service.js"></script>
+    <!-- Student Data Seed -->
+    <script src="data_seed.js"></script>
+    <script src="rekod_hantaran.js"></script>
+    <script>
+        // Load logo from localStorage or hardcoded Base64 if available in other scripts
+        // For now we'll rely on the js to inject it if needed or use the file path
+        document.getElementById('schoolLogo').src = 'school_logo.jpg';
+    </script>
+</body>
+
+</html>

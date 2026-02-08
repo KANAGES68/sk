@@ -1,0 +1,13 @@
+# Local storage and environment files
+.env
+.DS_Store
+Thumbs.db
+
+# VS Code files
+.vscode/
+
+# Excel background files
+~$*.xlsx
+
+# Media backups (if any)
+*.bak

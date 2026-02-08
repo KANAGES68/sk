@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ms">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One Page Report System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="one_page_report.css">
+</head>
+
+<body>
+
+    <div class="no-print control-panel">
+        <button onclick="window.print()">Cetak Laporan / Simpan PDF</button>
+        <button onclick="window.location.href='index.html'">Kembali ke Utama</button>
+    </div>
+
+    <div class="a4-page">
+        <!-- Header Section -->
+        <header class="report-header">
+            <div class="header-content">
+                <img src="school_logo.jpg" alt="School Logo" class="logo left-logo">
+                <div class="school-details">
+                    <h3>SJK (T) SUNGAI TOK PAWANG</h3>
+                    <p>08100 BEDONG, KEDAH DARUL AMAN</p>
+                    <p>Tel/Fax : 04-4581581</p>
+                    <p>Email : stsgtokpawang.ppdkmy@gmail.com</p>
+                </div>
+                <img src="ts25_logo.png" alt="TS25 Logo" class="logo right-logo">
+            </div>
+            <div class="program-title">
+                <h2>PROGRAM TRANSFORMASI SEKOLAH (TS25)</h2>
+            </div>
+            <div class="report-divider"></div>
+        </header>
+
+        <!-- Report Table -->
+        <section class="report-content">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th width="30%">PERKARA</th>
+                        <th width="70%">LAPORAN</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Program</td>
+                        <td><textarea class="auto-resize" placeholder="Nama Program"></textarea></td>
+                    </tr>
+                    <tr>
+                        <td>Anjuran</td>
+                        <td><textarea class="auto-resize" placeholder="Anjuran"></textarea></td>
+                    </tr>
+                    <tr>
+                        <td>Tarikh</td>
+                        <td><input type="text" placeholder="Tarikh"></td>
+                    </tr>
+                    <tr>
+                        <td>Masa</td>
+                        <td><input type="text" placeholder="Masa"></td>
+                    </tr>
+                    <tr>
+                        <td>Tempat</td>
+                        <td><textarea class="auto-resize" placeholder="Tempat"></textarea></td>
+                    </tr>
+                    <tr>
+                        <td>Kehadiran Keseluruhan Peserta</td>
+                        <td><textarea class="auto-resize" placeholder="Jumlah Kehadiran"></textarea></td>
+                    </tr>
+                    <tr>
+                        <td style="height: 150px; vertical-align: top;">Tujuan Program</td>
+                        <td style="vertical-align: top;">
+                            <textarea class="auto-resize full-height" placeholder="1. Tujuan..."></textarea>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Bahan</td>
+                        <td><textarea class="auto-resize" placeholder="Senarai Bahan"></textarea></td>
+                    </tr>
+                    <tr>
+                        <td>Perbelanjaan Sumber Kewangan</td>
+                        <td><textarea class="auto-resize" placeholder="-"></textarea></td>
+                    </tr>
+                    <tr>
+                        <td style="height: 100px; vertical-align: top;">Pencapaian</td>
+                        <td style="vertical-align: top;"><textarea class="auto-resize full-height"
+                                placeholder="Pencapaian"></textarea></td>
+                    </tr>
+                    <tr>
+                        <td style="height: 100px; vertical-align: top;">Kemajuan/Masalah</td>
+                        <td style="vertical-align: top;"><textarea class="auto-resize full-height"
+                                placeholder="Kemajuan atau Masalah yang dihadapi"></textarea></td>
+                    </tr>
+                    <tr>
+                        <td style="height: 100px; vertical-align: top;">Penambahbaikan</td>
+                        <td style="vertical-align: top;"><textarea class="auto-resize full-height"
+                                placeholder="Cadangan Penambahbaikan"></textarea></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Signatures -->
+        <section class="signatures">
+            <div class="sig-block">
+                <p>Disediakan oleh:</p>
+                <div class="sig-space"></div>
+                <input type="text" placeholder="Nama Guru" class="sig-input">
+                <input type="text" placeholder="Jawatan" class="sig-input">
+            </div>
+            <div class="sig-block">
+                <p>Disemak oleh:</p>
+                <div class="sig-space"></div>
+                <input type="text" placeholder="Nama PK Pentadbiran/Hem/Koku" class="sig-input">
+                <input type="text" placeholder="Jawatan" class="sig-input">
+            </div>
+            <div class="sig-block">
+                <p>Disahkan oleh:</p>
+                <div class="sig-space"></div>
+                <input type="text" value="EN M.Sundaramoorthi" class="sig-input">
+                <p>Guru Besar</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Photo Page (or section if fits) -->
+    <div class="a4-page">
+        <!-- Header Section for Page 2 -->
+        <header class="report-header">
+            <div class="header-content">
+                <img src="school_logo.jpg" alt="School Logo" class="logo left-logo">
+                <div class="school-details">
+                    <h3>SJK (T) SUNGAI TOK PAWANG</h3>
+                    <p>08100 BEDONG, KEDAH DARUL AMAN</p>
+                    <p>Tel/Fax : 04-4581581</p>
+                    <p>Email : stsgtokpawang.ppdkmy@gmail.com</p>
+                </div>
+                <img src="ts25_logo.png" alt="TS25 Logo" class="logo right-logo">
+            </div>
+            <div class="program-title">
+                <h2>PROGRAM TRANSFORMASI SEKOLAH (TS25)</h2>
+            </div>
+            <div class="report-divider"></div>
+        </header>
+
+        <section class="photo-gallery">
+            <h3>GAMBAR BERKAITAN</h3>
+            <div class="photo-container">
+                <div class="photo-slot" onclick="document.getElementById('photo1').click()">
+                    <input type="file" id="photo1" accept="image/*" onchange="previewImage(this, 'img1')">
+                    <img id="img1" src="" alt="Upload Folder 1">
+                    <span class="placeholder-text">Klik untuk muat naik gambar</span>
+                </div>
+                <div class="photo-slot" onclick="document.getElementById('photo2').click()">
+                    <input type="file" id="photo2" accept="image/*" onchange="previewImage(this, 'img2')">
+                    <img id="img2" src="" alt="Upload Folder 2">
+                    <span class="placeholder-text">Klik untuk muat naik gambar</span>
+                </div>
+                <div class="photo-slot" onclick="document.getElementById('photo3').click()">
+                    <input type="file" id="photo3" accept="image/*" onchange="previewImage(this, 'img3')">
+                    <img id="img3" src="" alt="Upload Folder 3">
+                    <span class="placeholder-text">Klik untuk muat naik gambar</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="data_seed.js"></script>
+    <script src="one_page_report.js"></script>
+</body>
+
+</html>
